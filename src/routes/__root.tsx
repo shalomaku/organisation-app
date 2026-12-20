@@ -30,7 +30,7 @@ function RootError({ error }: ErrorComponentProps) {
   const router = useRouter()
   const message =
     error instanceof SessionError
-      ? 'Impossible de démarrer votre session pour l’instant.'
+      ? 'Impossible de démarrer ta session pour l’instant.'
       : 'Une erreur inattendue est survenue.'
 
   return (

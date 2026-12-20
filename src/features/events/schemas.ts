@@ -11,8 +11,8 @@ export const createEventSchema = z
     startsOn: isoDate,
     endsOn: isoDate.nullable(),
     hue: z.int().min(0).max(359),
-    emoji: z.string().min(1, 'Choisissez un emoji'),
-    participantName: name('Votre prénom'),
+    emoji: z.string().min(1, 'Choisis un emoji'),
+    participantName: name('Ton prénom'),
     categories: z.array(z.string()),
   })
   .refine((event) => event.endsOn === null || event.endsOn >= event.startsOn, {
@@ -20,7 +20,7 @@ export const createEventSchema = z
     error: 'La fin ne peut pas précéder le début',
   })
 
-export const joinSchema = z.object({ name: name('Votre prénom') })
+export const joinSchema = z.object({ name: name('Ton prénom') })
 
 export const categorySchema = z.object({ name: name('Le nom') })
 
