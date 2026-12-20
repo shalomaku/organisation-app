@@ -6,9 +6,9 @@ import { initial } from '#/features/events/domain'
 const avatar = cva('inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white', {
   variants: {
     size: {
-      sm: 'size-5 text-3xs',
+      sm: 'size-5 text-2xs',
       md: 'size-7 text-xs',
-      lg: 'size-7.5 text-xs',
+      lg: 'size-8 text-xs',
     },
   },
   defaultVariants: { size: 'md' },
@@ -46,7 +46,7 @@ export function AvatarStack({ people, max = 3, ringClassName }: {
       {rest > 0 && (
         <span
           className={twMerge(
-            '-ml-2 inline-flex size-7.5 items-center justify-center rounded-full border-2 bg-line text-2xs font-semibold text-ink',
+            '-ml-2 inline-flex size-8 items-center justify-center rounded-full border-2 bg-line text-xs font-semibold text-ink',
             ringClassName,
           )}
         >

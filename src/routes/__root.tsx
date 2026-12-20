@@ -41,7 +41,7 @@ function RootError({ error }: ErrorComponentProps) {
 
   return (
     <main className="grid min-h-dvh place-items-center p-6">
-      <div className="flex max-w-sm flex-col items-center gap-4 text-center">
+      <div className="flex max-w-narrow flex-col items-center gap-4 text-center">
         <p className="text-base text-ink">{message}</p>
         <Button
           onPress={() => router.invalidate()}

@@ -60,7 +60,7 @@ Un utilisateur anonyme a le rôle Postgres `authenticated`, pas `anon`. Les poli
 
 - Composants : React Aria Components. Les états se stylent avec les modificateurs du plugin Tailwind (`selected:`, `focus-visible:`, `pressed:`, `disabled:`, `invalid:`…), plutôt qu'avec des render props `className={({ isSelected }) => ...}`.
 - Formulaires : `useAppForm` (`src/components/form.ts`), issu de `createFormHook`. Les champs React Aria y sont liés via `useFieldContext`.
-- Styles : pas de valeur Tailwind entre crochets (`text-[13px]`, `bg-[#…]`). Une valeur qui manque devient un jeton `@theme` ou un `@utility` dans `src/index.css`, réutilisable partout (`text-label`, `rounded-card`, `focus-ring`…). Pour l'espacement, l'échelle dynamique de Tailwind v4 suffit (`size-7.5`, `max-w-130`).
+- Styles : thème Tailwind fermé dans `src/index.css`. Les échelles par défaut (espacements, couleurs, tailles de texte, rayons, ombres, largeurs) sont remises à `initial` : seules les valeurs déclarées génèrent une classe. Espacements sur une grille de 4 px, en pas entiers (`p-3`, `gap-2`, jamais `p-3.5`). Pas de valeur entre crochets : une valeur qui manque s'ajoute au thème (`--spacing-*`, `--container-*`, `--color-*`…) ou devient un `@utility` (`focus-ring`). Un état sélectionné ou focalisé épaissit la bordure avec `inset-ring`, sans changer le padding.
 - Variantes de composants : `cva` (class-variance-authority). Classes reçues en prop : fusionnées avec `twMerge`.
 
 ### Imports

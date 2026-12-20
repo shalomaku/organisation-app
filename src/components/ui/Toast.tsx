@@ -17,7 +17,7 @@ export function ToastArea() {
       {({ toast }) => (
         <Toast
           toast={toast}
-          className={`flex w-full max-w-sm items-center gap-3 rounded-xl px-4 py-3 text-sm text-white shadow-lg focus-ring ${toast.content.tone === 'error' ? 'bg-danger' : 'bg-ink'}`}
+          className={`flex w-full max-w-narrow items-center gap-3 rounded-xl px-4 py-3 text-sm text-white shadow-popover focus-ring ${toast.content.tone === 'error' ? 'bg-danger' : 'bg-ink'}`}
         >
           <ToastContent className="min-w-0 flex-1">
             <Text slot="title" className="font-medium">

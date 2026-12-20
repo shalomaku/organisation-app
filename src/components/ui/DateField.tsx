@@ -28,17 +28,17 @@ export function DateField({ label, optional }: { label: string; optional?: boole
       onChange={(date) => field.handleChange(date ? date.toString() : null)}
       onBlur={field.handleBlur}
       isInvalid={error !== undefined}
-      className="flex min-w-0 flex-col gap-1.5"
+      className="flex min-w-0 flex-col gap-2"
     >
       <Label className="text-label font-semibold">
         {label} {optional && <span className="font-normal text-ink-muted">(optionnel)</span>}
       </Label>
-      <Group className="flex h-12 min-w-0 items-center rounded-xl border border-line bg-surface pl-3.5 focus-within:border-2 focus-within:border-accent focus-within:pl-3.25 invalid:border-danger">
+      <Group className="flex h-12 min-w-0 items-center rounded-xl border border-line bg-surface pl-4 focus-within:border-accent focus-within:inset-ring focus-within:inset-ring-accent invalid:border-danger">
         <DateInput className="flex flex-1 text-body font-medium">
           {(segment) => (
             <DateSegment
               segment={segment}
-              className="rounded px-0.5 tabular-nums outline-none placeholder-shown:text-ink-muted focus:bg-accent focus:text-white"
+              className="rounded-sm px-1 tabular-nums outline-none placeholder-shown:text-ink-muted focus:bg-accent focus:text-white"
             />
           )}
         </DateInput>
@@ -50,7 +50,7 @@ export function DateField({ label, optional }: { label: string; optional?: boole
         </Button>
       </Group>
       <FieldError className="text-label text-danger">{error}</FieldError>
-      <Popover className="rounded-2xl border border-line bg-surface p-3 shadow-lg">
+      <Popover className="rounded-2xl border border-line bg-surface p-3 shadow-popover">
         <Dialog className="outline-none">
           <Calendar>
             <header className="flex items-center justify-between pb-2">

@@ -8,8 +8,8 @@ const button = cva(
     variants: {
       variant: {
         primary: 'h-14 rounded-2xl bg-ink px-5 text-base font-semibold text-white',
-        secondary: 'h-10 rounded-control border border-line bg-surface px-3.5 text-sm font-semibold text-ink',
-        danger: 'h-13 rounded-2xl border border-danger-line bg-danger-soft px-5 text-body font-semibold text-danger',
+        secondary: 'h-10 rounded-control border border-line bg-surface px-4 text-sm font-semibold text-ink',
+        danger: 'h-12 rounded-2xl border border-danger-line bg-danger-soft px-5 text-body font-semibold text-danger',
         ghost: 'size-11 rounded-xl text-ink-muted',
       },
     },
