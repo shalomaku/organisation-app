@@ -1,2 +1,40 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
 @plugin 'tailwindcss-react-aria-components';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: #f6f5f2;
+  --color-surface: #ffffff;
+  --color-ink: #1b1b1f;
+  --color-ink-muted: #5f5f6b;
+  --color-line: #e6e4df;
+  --color-accent: #4338ca;
+  --color-danger: #b42318;
+
+  /* Palette des catégories et des participants, attribuée par index dans l'ordre d'arrivée. */
+  --color-cat-0: #b44a0a;
+  --color-cat-0-soft: #ffebdd;
+  --color-cat-1: #1d4ed8;
+  --color-cat-1-soft: #e3eeff;
+  --color-cat-2: #0f766e;
+  --color-cat-2-soft: #ddf5ee;
+  --color-cat-3: #be185d;
+  --color-cat-3-soft: #fce7f3;
+  --color-cat-4: #6d28d9;
+  --color-cat-4-soft: #ede9fe;
+  --color-cat-5: #4d7c0f;
+  --color-cat-5-soft: #ecfccb;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+}
