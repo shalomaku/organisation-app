@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categorySchema, createEventSchema, itemSchema, joinSchema } from './schemas'
+import { categorySchema, createEventSchema, itemSchema, joinSchema } from '#/features/events/schemas'
 
 const validEvent = {
   name: 'Week-end au chalet',

@@ -12,8 +12,18 @@
   --color-ink: #1b1b1f;
   --color-ink-muted: #5f5f6b;
   --color-line: #e6e4df;
+  --color-line-strong: #c9c7c1;
+  --color-ink-faint: #a8a6a0;
+  --color-subtle: #f1f0ec;
+  --color-track: #eeede9;
   --color-accent: #4338ca;
+  --color-accent-soft: #eef0ff;
+  --color-accent-line: #c7c9f5;
   --color-danger: #b42318;
+  --color-danger-soft: #fff5f5;
+  --color-danger-line: #f3c7c7;
+  --color-todo: #b44a0a;
+  --color-success: #0f766e;
 
   /* Palette des catégories et des participants, attribuée par index dans l'ordre d'arrivée. */
   --color-cat-0: #b44a0a;
@@ -28,6 +38,32 @@
   --color-cat-4-soft: #ede9fe;
   --color-cat-5: #4d7c0f;
   --color-cat-5-soft: #ecfccb;
+
+  --text-3xs: 0.625rem;
+  --text-2xs: 0.6875rem;
+  --text-label: 0.8125rem;
+  --text-body: 0.9375rem;
+  --text-title-sm: 1.375rem;
+  --text-title: 1.625rem;
+  --text-title-lg: 1.75rem;
+
+  --radius-control: 0.625rem;
+  --radius-card: 0.875rem;
+
+  --shadow-card: 0 12px 32px rgb(27 27 31 / 0.06);
+  --shadow-fab: 0 8px 20px rgb(27 27 31 / 0.25);
+}
+
+@utility focus-ring {
+  @apply outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
+@utility rounded-inherit {
+  border-radius: inherit;
 }
 
 @layer base {

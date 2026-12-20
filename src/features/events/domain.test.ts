@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterItems, groupItems, hueToColor, nextPaletteIndex, progress, type Item } from './domain'
+import { filterItems, formatEventDates, groupItems, hueToColor, initial, nextPaletteIndex, progress, type Item } from '#/features/events/domain'
 
 const boissons = { id: 'c-boissons', name: 'Boissons', color: 1 }
 const jeux = { id: 'c-jeux', name: 'Jeux', color: 3 }
@@ -91,16 +91,35 @@ describe('progress', () => {
 })
 
 describe('nextPaletteIndex', () => {
-  it('prend la couleur suivante et reboucle sur la palette', () => {
-    expect(nextPaletteIndex(0)).toBe(0)
-    expect(nextPaletteIndex(4)).toBe(4)
-    expect(nextPaletteIndex(6)).toBe(0)
-    expect(nextPaletteIndex(7)).toBe(1)
+  it('prend la première couleur libre de la palette', () => {
+    expect(nextPaletteIndex([])).toBe(0)
+    expect(nextPaletteIndex([0, 1, 3])).toBe(2)
+  })
+
+  it('reboucle quand toutes les couleurs sont prises', () => {
+    expect(nextPaletteIndex([0, 1, 2, 3, 4, 5])).toBe(0)
+    expect(nextPaletteIndex([0, 1, 2, 3, 4, 5, 0])).toBe(1)
   })
 })
 
 describe('hueToColor', () => {
   it('fixe saturation et luminosité pour garder le texte blanc lisible', () => {
-    expect(hueToColor(245)).toBe('hsl(245 62% 42%)')
+    expect(hueToColor(245)).toBe('hsl(245, 62%, 42%)')
+  })
+})
+
+describe('formatEventDates', () => {
+  it('affiche un jour seul, une plage dans le mois ou entre deux mois', () => {
+    expect(formatEventDates('2027-03-14', null)).toBe('14 mars')
+    expect(formatEventDates('2027-03-14', '2027-03-16')).toBe('14–16 mars')
+    expect(formatEventDates('2027-03-30', '2027-04-02')).toBe('30 mars\u2009–\u20092 avril')
+  })
+})
+
+describe('initial', () => {
+  it('prend la première lettre en majuscule, emoji compris', () => {
+    expect(initial('léa')).toBe('L')
+    expect(initial('Élodie')).toBe('É')
+    expect(initial('😀 Max')).toBe('😀')
   })
 })

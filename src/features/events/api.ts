@@ -1,10 +1,10 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 import { queryOptions } from '@tanstack/react-query'
 import { z } from 'zod'
-import { supabase } from '../../lib/supabase'
-import { SUGGESTED_CATEGORIES } from './categories'
-import type { Category, Item } from './domain'
-import type { createEventSchema } from './schemas'
+import { supabase } from '#/lib/supabase'
+import { SUGGESTED_CATEGORIES } from '#/features/events/categories'
+import type { Category, Item } from '#/features/events/domain'
+import type { createEventSchema } from '#/features/events/schemas'
 
 export type Participant = { id: string; name: string; color: number }
 
@@ -146,8 +146,13 @@ export async function claimParticipant(eventId: string, participantId: string) {
 }
 
 export async function createCategory(eventId: string, name: string, color: number) {
-  const { error } = await supabase.from('categories').insert({ event_id: eventId, name, color })
-  if (error) throw error
+  const { data } = await supabase
+    .from('categories')
+    .insert({ event_id: eventId, name, color })
+    .select('id')
+    .single()
+    .throwOnError()
+  return data.id
 }
 
 // Code Postgres d'une violation d'unicité : prénom ou nom de catégorie déjà pris.

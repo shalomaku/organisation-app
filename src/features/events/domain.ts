@@ -17,7 +17,7 @@ export type GroupedItems = { kind: 'flat'; items: Item[] } | { kind: 'grouped'; 
 
 export type View = 'tout' | 'miens' | 'a-prendre'
 
-export const PALETTE_SIZE = 6
+const PALETTE_SIZE = 6
 
 // Sans catégorie, la liste reste à plat ; dès qu'une catégorie existe, les éléments
 // non classés vont dans un groupe « Sans catégorie » placé en dernier.
@@ -55,11 +55,30 @@ export function progress(items: Item[]) {
   }
 }
 
-export function nextPaletteIndex(existingCount: number) {
-  return existingCount % PALETTE_SIZE
+export function nextPaletteIndex(usedColors: number[]) {
+  const free = Array.from({ length: PALETTE_SIZE }, (_, index) => index).find((index) => !usedColors.includes(index))
+  return free ?? usedColors.length % PALETTE_SIZE
 }
 
 // Saturation et luminosité fixes : le texte blanc posé sur la couleur reste lisible.
 export function hueToColor(hue: number) {
-  return `hsl(${hue} 62% 42%)`
+  return `hsl(${hue}, 62%, 42%)`
+}
+
+const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
+
+function localDate(iso: string) {
+  const [year, month, day] = iso.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+export function formatEventDates(startsOn: string, endsOn: string | null) {
+  if (endsOn === null || endsOn === startsOn) return dayMonth.format(localDate(startsOn))
+  return dayMonth.formatRange(localDate(startsOn), localDate(endsOn))
+}
+
+export function initial(name: string) {
+  const [first] = new Intl.Segmenter('fr', { granularity: 'grapheme' }).segment(name.trim())
+  if (!first) throw new Error('Un nom vide n’a pas d’initiale')
+  return first.segment.toLocaleUpperCase('fr')
 }

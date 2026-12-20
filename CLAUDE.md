@@ -29,9 +29,10 @@ pnpm db:start | db:stop | db:status   # stack Supabase locale (Docker)
 pnpm db:migration <nom>               # nouvelle migration dans supabase/migrations/
 pnpm db:reset                         # rejoue migrations + supabase/seed.sql
 pnpm db:types                         # génère src/lib/database.types.ts depuis la base locale
+pnpm exec supabase test db            # tests pgTAP de supabase/tests/ (RLS, RPC)
 ```
 
-Première installation : `cp .env.example .env.local`, `pnpm db:start`, puis copier la clé publishable affichée par `pnpm db:status` dans `.env.local`.
+Première installation : `cp .env.example .env.local`, `pnpm db:start`, puis copier la clé publishable affichée par `pnpm db:status` dans `.env.local`. La stack locale écoute sur les ports 553xx (API sur 55321) pour cohabiter avec une autre stack Supabase sur les ports par défaut.
 
 ## Architecture
 
@@ -58,4 +59,10 @@ Un utilisateur anonyme a le rôle Postgres `authenticated`, pas `anon`. Les poli
 ### UI et formulaires
 
 - Composants : React Aria Components. Les états se stylent avec les modificateurs du plugin Tailwind (`selected:`, `focus-visible:`, `pressed:`, `disabled:`, `invalid:`…), plutôt qu'avec des render props `className={({ isSelected }) => ...}`.
-- Formulaires : `useAppForm` issu de `createFormHook`, avec les champs React Aria liés via `useFieldContext`. On crée ce hook au premier formulaire réel, pas avant.
+- Formulaires : `useAppForm` (`src/components/form.ts`), issu de `createFormHook`. Les champs React Aria y sont liés via `useFieldContext`.
+- Styles : pas de valeur Tailwind entre crochets (`text-[13px]`, `bg-[#…]`). Une valeur qui manque devient un jeton `@theme` ou un `@utility` dans `src/index.css`, réutilisable partout (`text-label`, `rounded-card`, `focus-ring`…). Pour l'espacement, l'échelle dynamique de Tailwind v4 suffit (`size-7.5`, `max-w-130`).
+- Variantes de composants : `cva` (class-variance-authority). Classes reçues en prop : fusionnées avec `twMerge`.
+
+### Imports
+
+Toujours depuis la racine `src` avec `#/` (`import { supabase } from '#/lib/supabase'`), jamais en relatif. L'alias est dans `tsconfig.app.json` (`paths`) et Vite le lit via `resolve.tsconfigPaths`. La règle oxlint `no-restricted-imports` refuse `./` et `../`.

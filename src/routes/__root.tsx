@@ -6,7 +6,8 @@ import {
   type ErrorComponentProps,
 } from '@tanstack/react-router'
 import { Button } from 'react-aria-components'
-import { supabase } from '../lib/supabase'
+import { ToastArea } from '#/components/ui/Toast'
+import { supabase } from '#/lib/supabase'
 
 class SessionError extends Error {}
 
@@ -22,7 +23,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     if (!anonymous.data.session) throw new SessionError('Connexion anonyme sans session')
     return { session: anonymous.data.session }
   },
-  component: () => <Outlet />,
+  component: () => (
+    <>
+      <Outlet />
+      <ToastArea />
+    </>
+  ),
   errorComponent: RootError,
 })
 

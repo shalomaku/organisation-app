@@ -3,7 +3,8 @@
   "plugins": [
     "react",
     "typescript",
-    "oxc"
+    "oxc",
+    "eslint"
   ],
   "ignorePatterns": [
     "src/routeTree.gen.ts",
@@ -15,6 +16,20 @@
       "warn",
       {
         "allowConstantExport": true
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "./*",
+              "../*"
+            ],
+            "message": "Importer depuis #/ (racine src) plutôt qu’en relatif."
+          }
+        ]
       }
     ]
   },
