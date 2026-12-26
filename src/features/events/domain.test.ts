@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterItems, formatEventDates, groupItems, hueToColor, initial, nextPaletteIndex, progress, type Item } from '#/features/events/domain'
+import { filterItems, formatEventDates, groupItems, hueToColor, initial, nextPaletteIndex, progress, splitChecked, type Item } from '#/features/events/domain'
 
 const boissons = { id: 'c-boissons', name: 'Boissons', color: 1 }
 const jeux = { id: 'c-jeux', name: 'Jeux', color: 3 }
@@ -121,5 +121,20 @@ describe('initial', () => {
     expect(initial('léa')).toBe('L')
     expect(initial('Élodie')).toBe('É')
     expect(initial('😀 Max')).toBe('😀')
+  })
+})
+
+describe('splitChecked', () => {
+  it('sépare ce qui reste à faire de ce qui est prêt, en gardant l’ordre', () => {
+    const items = [item('pain'), item('chips'), item('glaciere')]
+    const { todo, done } = splitChecked(items, ['glaciere', 'pain'])
+    expect(todo.map((entry) => entry.id)).toEqual(['chips'])
+    expect(done.map((entry) => entry.id)).toEqual(['pain', 'glaciere'])
+  })
+
+  it('ignore les coches d’éléments qui ne sont pas affichés', () => {
+    const { todo, done } = splitChecked([item('pain')], ['ailleurs'])
+    expect(todo).toHaveLength(1)
+    expect(done).toHaveLength(0)
   })
 })

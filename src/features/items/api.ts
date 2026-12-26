@@ -43,3 +43,20 @@ export async function deleteItem(itemId: string) {
   const { error } = await supabase.from('items').delete().eq('id', itemId)
   if (error) throw error
 }
+
+export async function setChecked({
+  eventId,
+  itemId,
+  participantId,
+  checked,
+}: {
+  eventId: string
+  itemId: string
+  participantId: string
+  checked: boolean
+}) {
+  const { error } = checked
+    ? await supabase.from('item_checks').insert({ event_id: eventId, item_id: itemId, participant_id: participantId })
+    : await supabase.from('item_checks').delete().eq('item_id', itemId).eq('participant_id', participantId)
+  if (error) throw error
+}

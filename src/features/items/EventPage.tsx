@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-q
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components'
+import { Checkbox, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
 import { twMerge } from 'tailwind-merge'
 import { Avatar, AvatarStack } from '#/components/ui/Avatar'
 import { Button } from '#/components/ui/Button'
@@ -17,11 +17,12 @@ import {
   groupItems,
   hueToColor,
   progress,
+  splitChecked,
   type Category,
   type Item,
   type View,
 } from '#/features/events/domain'
-import { setParticipation } from '#/features/items/api'
+import { setChecked, setParticipation } from '#/features/items/api'
 import { AddItemPanel, ItemDetailPanel } from '#/features/items/ItemEditor'
 
 const VIEWS: { id: View; label: string }[] = [
@@ -39,7 +40,7 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
   useEventRealtime(eventId)
   const [filters, setFilters] = useState<Filters>({ view: 'tout', categoryId: null })
 
-  const { event, participants, categories, items, me } = data
+  const { event, participants, categories, items, me, checkedItemIds } = data
   const myName = participants.find((participant) => participant.id === me)?.name
   const stats = progress(items)
   const visible = filterItems(items, { ...filters, me })
@@ -180,6 +181,7 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
             categories={categories}
             participantsById={participantsById}
             me={me}
+            checkedItemIds={filters.view === 'miens' ? checkedItemIds : undefined}
           />
         </main>
 
@@ -309,45 +311,80 @@ function ItemGroups({
   categories,
   participantsById,
   me,
+  checkedItemIds,
 }: {
   eventId: string
   items: Item[]
   categories: Category[]
   participantsById: Map<string, Participant>
   me: string
+  // Fourni dans « Mes éléments » seulement : chaque ligne y a sa case « Prêt ».
+  checkedItemIds?: string[]
 }) {
   if (items.length === 0) {
     return <p className="mt-10 text-center text-sm text-ink-muted">Rien ici pour l’instant.</p>
   }
 
-  const grouped = groupItems(items, categories)
   const rows = (list: Item[]) => (
-    <ul className="m-0 flex list-none flex-col gap-2 p-0 lg:gap-2">
+    <ul className="m-0 flex list-none flex-col gap-2 p-0">
       {list.map((item) => (
-        <ItemRow key={item.id} eventId={eventId} item={item} participantsById={participantsById} me={me} />
+        <ItemRow
+          key={item.id}
+          eventId={eventId}
+          item={item}
+          participantsById={participantsById}
+          me={me}
+          checked={checkedItemIds?.includes(item.id)}
+        />
       ))}
     </ul>
   )
 
-  if (grouped.kind === 'flat') return rows(grouped.items)
+  const byCategory = (list: Item[]) => {
+    const grouped = groupItems(list, categories)
+    if (grouped.kind === 'flat') return rows(grouped.items)
+    return grouped.groups.map(({ category, items: groupItems }) => {
+      const Icon = category ? categoryIcon(category.name) : UNCATEGORIZED_ICON
+      const colors = category ? paletteClasses(category.color) : { soft: 'bg-track', text: 'text-ink-muted' }
+      const name = category?.name ?? 'Sans catégorie'
+      return (
+        <section key={category?.id ?? 'sans-categorie'} aria-label={name} className="flex flex-col gap-2">
+          <div className="flex items-center gap-3">
+            <span className={twMerge('flex size-8 items-center justify-center rounded-control lg:size-7 lg:rounded-lg', colors.soft, colors.text)}>
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <h2 className="m-0 text-body font-bold lg:text-base">{name}</h2>
+            <span className="text-label text-ink-muted">{groupItems.length}</span>
+          </div>
+          {rows(groupItems)}
+        </section>
+      )
+    })
+  }
 
-  return grouped.groups.map(({ category, items: groupItems }) => {
-    const Icon = category ? categoryIcon(category.name) : UNCATEGORIZED_ICON
-    const colors = category ? paletteClasses(category.color) : { soft: 'bg-track', text: 'text-ink-muted' }
-    const name = category?.name ?? 'Sans catégorie'
-    return (
-      <section key={category?.id ?? 'sans-categorie'} aria-label={name} className="flex flex-col gap-2">
-        <div className="flex items-center gap-3">
-          <span className={twMerge('flex size-8 items-center justify-center rounded-control lg:size-7 lg:rounded-lg', colors.soft, colors.text)}>
-            <Icon className="size-5" aria-hidden />
-          </span>
-          <h2 className="m-0 text-body font-bold lg:text-base">{name}</h2>
-          <span className="text-label text-ink-muted">{groupItems.length}</span>
-        </div>
-        {rows(groupItems)}
-      </section>
-    )
-  })
+  if (!checkedItemIds) return byCategory(items)
+
+  const { todo, done } = splitChecked(items, checkedItemIds)
+  return (
+    <>
+      <p className="m-0 text-label text-ink-muted" aria-live="polite">
+        <b className="text-ink">{done.length}</b> sur {items.length} prêts
+      </p>
+      {todo.length === 0 ? <p className="m-0 text-sm font-semibold text-success">Tout est prêt de ton côté.</p> : byCategory(todo)}
+      {done.length > 0 && (
+        <section aria-label="Prêts" className="flex flex-col gap-2">
+          <div className="flex items-center gap-3">
+            <span className="flex size-8 items-center justify-center rounded-control bg-track text-success lg:size-7 lg:rounded-lg">
+              <Check className="size-5" strokeWidth={3} aria-hidden />
+            </span>
+            <h2 className="m-0 text-body font-bold lg:text-base">Prêts</h2>
+            <span className="text-label text-ink-muted">{done.length}</span>
+          </div>
+          {rows(done)}
+        </section>
+      )}
+    </>
+  )
 }
 
 function ItemRow({
@@ -355,14 +392,24 @@ function ItemRow({
   item,
   participantsById,
   me,
+  checked,
 }: {
   eventId: string
   item: Item
   participantsById: Map<string, Participant>
   me: string
+  checked?: boolean
 }) {
   const queryClient = useQueryClient()
   const mine = item.assignees.includes(me)
+  const check = useMutation({
+    mutationFn: (isChecked: boolean) => setChecked({ eventId, itemId: item.id, participantId: me, checked: isChecked }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: eventQueryKey(eventId) }),
+    onError: (error) => {
+      console.error(error)
+      notify('Ta coche n’a pas pu être enregistrée. Réessaie.', 'error')
+    },
+  })
   const toggle = useMutation({
     mutationFn: () => setParticipation({ eventId, itemId: item.id, participantId: me, participating: !mine }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: eventQueryKey(eventId) }),
@@ -375,11 +422,27 @@ function ItemRow({
 
   return (
     <li className="relative flex items-center gap-3 rounded-card border border-line bg-surface py-3 pr-3 pl-4 hover:border-line-strong lg:rounded-xl lg:py-3 lg:pl-4">
+      {checked !== undefined && (
+        <Checkbox
+          isSelected={checked}
+          onChange={(isChecked) => check.mutate(isChecked)}
+          isDisabled={check.isPending}
+          aria-label={`Prêt : ${item.title}`}
+          className="group relative z-10 flex size-11 shrink-0 cursor-pointer items-center justify-center -my-2 -ml-2 outline-none"
+        >
+          <span className="flex size-6 items-center justify-center rounded-md border-2 border-line-strong bg-surface group-selected:border-success group-selected:bg-success group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2">
+            <Check className="hidden size-4 text-white group-selected:block" strokeWidth={3} aria-hidden />
+          </span>
+        </Checkbox>
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:gap-y-2">
         <Link
           to="."
           search={{ element: item.id }}
-          className="text-body font-semibold text-ink no-underline outline-none after:absolute after:inset-0 after:rounded-inherit focus-visible:after:ring-2 focus-visible:after:ring-accent"
+          className={twMerge(
+            'text-body font-semibold text-ink no-underline outline-none after:absolute after:inset-0 after:rounded-inherit focus-visible:after:ring-2 focus-visible:after:ring-accent',
+            checked && 'text-ink-muted line-through',
+          )}
         >
           {item.title}
         </Link>

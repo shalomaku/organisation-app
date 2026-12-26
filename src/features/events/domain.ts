@@ -45,6 +45,14 @@ export function filterItems(
   })
 }
 
+// « Mes éléments » : les éléments que j'ai cochés passent dans une section « Prêts » en fin de liste.
+export function splitChecked(items: Item[], checkedItemIds: string[]) {
+  return {
+    todo: items.filter((item) => !checkedItemIds.includes(item.id)),
+    done: items.filter((item) => checkedItemIds.includes(item.id)),
+  }
+}
+
 export function progress(items: Item[]) {
   const taken = items.filter((item) => item.assignees.length > 0).length
   return {

@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { eventQueryKey, type EventData } from '#/features/events/api'
 import { supabase } from '#/lib/supabase'
 
-const TABLES = ['participants', 'categories', 'items', 'item_assignees'] as const
+const TABLES = ['participants', 'categories', 'items', 'item_assignees', 'item_checks'] as const
 
 // Un DELETE ne porte que la clé primaire : on vérifie que la ligne supprimée est dans la liste affichée.
 function concernsEvent(table: (typeof TABLES)[number], old: Record<string, unknown>, data: EventData | undefined) {
@@ -16,6 +16,7 @@ function concernsEvent(table: (typeof TABLES)[number], old: Record<string, unkno
     case 'items':
       return data.items.some((item) => item.id === old.id)
     case 'item_assignees':
+    case 'item_checks':
       return data.items.some((item) => item.id === old.item_id)
   }
 }

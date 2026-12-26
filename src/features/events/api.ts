@@ -22,6 +22,8 @@ export type EventData = {
   categories: Category[]
   items: Item[]
   me: string
+  // Éléments que j'ai cochés dans « Mes éléments ». La RLS ne renvoie que mes propres coches.
+  checkedItemIds: string[]
 }
 
 const UUID = z.uuid()
@@ -43,7 +45,7 @@ export function eventQueryOptions(eventId: string, userId: string) {
   return queryOptions({
     queryKey: eventQueryKey(eventId),
     queryFn: async (): Promise<EventData> => {
-      const [event, participants, categories, items, membership] = await Promise.all([
+      const [event, participants, categories, items, membership, checks] = await Promise.all([
         supabase
           .from('events')
           .select('id, name, starts_on, ends_on, hue, emoji, created_by')
@@ -62,6 +64,7 @@ export function eventQueryOptions(eventId: string, userId: string) {
           .eq('event_id', eventId)
           .eq('user_id', userId)
           .single(),
+        supabase.from('item_checks').select('item_id').eq('event_id', eventId),
       ])
 
       return {
@@ -75,6 +78,7 @@ export function eventQueryOptions(eventId: string, userId: string) {
             .map((assignee) => assignee.participant_id),
         })),
         me: unwrap(membership).participant_id,
+        checkedItemIds: unwrap(checks).map((check) => check.item_id),
       }
     },
   })
