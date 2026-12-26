@@ -1,13 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { CreateEventForm } from '#/features/events/CreateEventForm'
 
 export const Route = createFileRoute('/')({
-  component: Home,
+  component: CreateEventForm,
 })
-
-function Home() {
-  return (
-    <main className="p-4">
-      <h1 className="text-2xl font-semibold">organisation-app</h1>
-    </main>
-  )
-}
