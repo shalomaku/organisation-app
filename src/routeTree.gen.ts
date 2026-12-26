@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EEventIdIndexRouteImport } from './routes/e/$eventId/index'
-import { Route as EEventIdRejoindreRouteImport } from './routes/e/$eventId/rejoindre'
+import { Route as EEventIdJoinRouteImport } from './routes/e/$eventId/join'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,39 +23,39 @@ const EEventIdIndexRoute = EEventIdIndexRouteImport.update({
   path: '/e/$eventId/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EEventIdRejoindreRoute = EEventIdRejoindreRouteImport.update({
-  id: '/e/$eventId/rejoindre',
-  path: '/e/$eventId/rejoindre',
+const EEventIdJoinRoute = EEventIdJoinRouteImport.update({
+  id: '/e/$eventId/join',
+  path: '/e/$eventId/join',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/e/$eventId/rejoindre': typeof EEventIdRejoindreRoute
+  '/e/$eventId/join': typeof EEventIdJoinRoute
   '/e/$eventId/': typeof EEventIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/e/$eventId/rejoindre': typeof EEventIdRejoindreRoute
+  '/e/$eventId/join': typeof EEventIdJoinRoute
   '/e/$eventId': typeof EEventIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/e/$eventId/rejoindre': typeof EEventIdRejoindreRoute
+  '/e/$eventId/join': typeof EEventIdJoinRoute
   '/e/$eventId/': typeof EEventIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/e/$eventId/rejoindre' | '/e/$eventId/'
+  fullPaths: '/' | '/e/$eventId/join' | '/e/$eventId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/e/$eventId/rejoindre' | '/e/$eventId'
-  id: '__root__' | '/' | '/e/$eventId/rejoindre' | '/e/$eventId/'
+  to: '/' | '/e/$eventId/join' | '/e/$eventId'
+  id: '__root__' | '/' | '/e/$eventId/join' | '/e/$eventId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  EEventIdRejoindreRoute: typeof EEventIdRejoindreRoute
+  EEventIdJoinRoute: typeof EEventIdJoinRoute
   EEventIdIndexRoute: typeof EEventIdIndexRoute
 }
 
@@ -75,11 +75,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EEventIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/e/$eventId/rejoindre': {
-      id: '/e/$eventId/rejoindre'
-      path: '/e/$eventId/rejoindre'
-      fullPath: '/e/$eventId/rejoindre'
-      preLoaderRoute: typeof EEventIdRejoindreRouteImport
+    '/e/$eventId/join': {
+      id: '/e/$eventId/join'
+      path: '/e/$eventId/join'
+      fullPath: '/e/$eventId/join'
+      preLoaderRoute: typeof EEventIdJoinRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -87,7 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  EEventIdRejoindreRoute: EEventIdRejoindreRoute,
+  EEventIdJoinRoute: EEventIdJoinRoute,
   EEventIdIndexRoute: EEventIdIndexRoute,
 }
 export const routeTree = rootRouteImport

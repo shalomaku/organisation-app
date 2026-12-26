@@ -26,19 +26,19 @@ import { setChecked, setParticipation } from '#/features/items/api'
 import { AddItemPanel, ItemDetailPanel } from '#/features/items/ItemEditor'
 
 const VIEWS: { id: View; label: string }[] = [
-  { id: 'tout', label: 'Tout' },
-  { id: 'miens', label: 'Mes éléments' },
-  { id: 'a-prendre', label: 'À prendre' },
+  { id: 'all', label: 'Tout' },
+  { id: 'mine', label: 'Mes éléments' },
+  { id: 'unclaimed', label: 'À prendre' },
 ]
 
-const ALL = 'toutes'
+const ALL_CATEGORIES = 'all'
 
 type Filters = { view: View; categoryId: string | null }
 
 export function EventPage({ eventId, userId, element }: { eventId: string; userId: string; element?: string }) {
   const { data } = useSuspenseQuery(eventQueryOptions(eventId, userId))
   useEventRealtime(eventId)
-  const [filters, setFilters] = useState<Filters>({ view: 'tout', categoryId: null })
+  const [filters, setFilters] = useState<Filters>({ view: 'all', categoryId: null })
 
   const { event, participants, categories, items, me, checkedItemIds } = data
   const myName = participants.find((participant) => participant.id === me)?.name
@@ -115,7 +115,7 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
           <AvatarStack people={participants} ringClassName="border-surface" />
           <Link
             to="."
-            search={{ element: 'nouveau' }}
+            search={{ element: 'new' }}
             className="inline-flex h-10 items-center gap-2 rounded-control bg-ink px-4 text-sm font-semibold text-white focus-ring"
           >
             <Plus className="size-4" strokeWidth={2.4} aria-hidden />
@@ -181,17 +181,17 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
             categories={categories}
             participantsById={participantsById}
             me={me}
-            checkedItemIds={filters.view === 'miens' ? checkedItemIds : undefined}
+            checkedItemIds={filters.view === 'mine' ? checkedItemIds : undefined}
           />
         </main>
 
-        {element === 'nouveau' && <AddItemPanel {...editorContext} defaultCategoryId={filters.categoryId} />}
+        {element === 'new' && <AddItemPanel {...editorContext} defaultCategoryId={filters.categoryId} />}
         {editedItem && <ItemDetailPanel key={editedItem.id} {...editorContext} item={editedItem} />}
       </div>
 
       <Link
         to="."
-        search={{ element: 'nouveau' }}
+        search={{ element: 'new' }}
         className="fixed right-5 bottom-7 inline-flex h-14 items-center gap-2 rounded-full bg-ink px-6 text-body font-semibold text-white shadow-fab focus-ring lg:hidden"
       >
         <Plus className="size-5" strokeWidth={2.4} aria-hidden />
@@ -265,7 +265,7 @@ function CategoryFilter({
 }) {
   if (categories.length === 0) return null
 
-  const options = [{ id: ALL, name: 'Toutes', dot: 'bg-ink-faint' }].concat(
+  const options = [{ id: ALL_CATEGORIES, name: 'Toutes', dot: 'bg-ink-faint' }].concat(
     categories.map((category) => ({ id: category.id, name: category.name, dot: paletteClasses(category.color).solid })),
   )
 
@@ -275,10 +275,10 @@ function CategoryFilter({
       selectionMode="single"
       disallowEmptySelection
       orientation={variant === 'list' ? 'vertical' : 'horizontal'}
-      selectedKeys={[value ?? ALL]}
+      selectedKeys={[value ?? ALL_CATEGORIES]}
       onSelectionChange={(keys) => {
         const [key] = keys
-        onChange(key === ALL ? null : String(key))
+        onChange(key === ALL_CATEGORIES ? null : String(key))
       }}
       className={variant === 'list' ? 'flex flex-col gap-1' : 'flex gap-2'}
     >
@@ -296,7 +296,7 @@ function CategoryFilter({
           <span className={variant === 'list' ? 'flex-1 text-left' : ''}>{option.name}</span>
           {items && (
             <span className="text-label font-medium text-ink-muted">
-              {option.id === ALL ? items.length : items.filter((item) => item.category_id === option.id).length}
+              {option.id === ALL_CATEGORIES ? items.length : items.filter((item) => item.category_id === option.id).length}
             </span>
           )}
         </ToggleButton>
@@ -348,7 +348,7 @@ function ItemGroups({
       const colors = category ? paletteClasses(category.color) : { soft: 'bg-track', text: 'text-ink-muted' }
       const name = category?.name ?? 'Sans catégorie'
       return (
-        <section key={category?.id ?? 'sans-categorie'} aria-label={name} className="flex flex-col gap-2">
+        <section key={category?.id ?? 'uncategorized'} aria-label={name} className="flex flex-col gap-2">
           <div className="flex items-center gap-3">
             <span className={twMerge('flex size-8 items-center justify-center rounded-control lg:size-7 lg:rounded-lg', colors.soft, colors.text)}>
               <Icon className="size-5" aria-hidden />

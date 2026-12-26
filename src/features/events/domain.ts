@@ -15,7 +15,7 @@ export type ItemGroup = { category: Category | null; items: Item[] }
 
 export type GroupedItems = { kind: 'flat'; items: Item[] } | { kind: 'grouped'; groups: ItemGroup[] }
 
-export type View = 'tout' | 'miens' | 'a-prendre'
+export type View = 'all' | 'mine' | 'unclaimed'
 
 const PALETTE_SIZE = 6
 
@@ -39,8 +39,8 @@ export function filterItems(
 ): Item[] {
   return items.filter((item) => {
     if (categoryId !== null && item.category_id !== categoryId) return false
-    if (view === 'miens') return item.assignees.includes(me)
-    if (view === 'a-prendre') return item.assignees.length === 0
+    if (view === 'mine') return item.assignees.includes(me)
+    if (view === 'unclaimed') return item.assignees.length === 0
     return true
   })
 }

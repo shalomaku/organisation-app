@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { fetchMyParticipantId, invitePreviewQueryOptions, isEventId } from '#/features/events/api'
 import { JoinForm } from '#/features/events/JoinForm'
 
-export const Route = createFileRoute('/e/$eventId/rejoindre')({
+export const Route = createFileRoute('/e/$eventId/join')({
   beforeLoad: async ({ params, context }) => {
     if (!isEventId(params.eventId)) return
     const me = await fetchMyParticipantId(params.eventId, context.session.user.id)

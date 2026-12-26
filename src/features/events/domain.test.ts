@@ -56,22 +56,22 @@ describe('filterItems', () => {
   const items = [eauPrise, jusLibre, painMoi, cartesLibres]
 
   it('« Mes éléments » garde ceux où mon participant figure', () => {
-    expect(filterItems(items, { view: 'miens', me: 'p-alice', categoryId: null })).toEqual([painMoi])
+    expect(filterItems(items, { view: 'mine', me: 'p-alice', categoryId: null })).toEqual([painMoi])
   })
 
   it('« À prendre » garde ceux sans participant', () => {
-    expect(filterItems(items, { view: 'a-prendre', me: 'p-alice', categoryId: null })).toEqual([
+    expect(filterItems(items, { view: 'unclaimed', me: 'p-alice', categoryId: null })).toEqual([
       jusLibre,
       cartesLibres,
     ])
   })
 
   it('combine une vue et un filtre de catégorie', () => {
-    expect(filterItems(items, { view: 'a-prendre', me: 'p-alice', categoryId: boissons.id })).toEqual([jusLibre])
+    expect(filterItems(items, { view: 'unclaimed', me: 'p-alice', categoryId: boissons.id })).toEqual([jusLibre])
   })
 
   it('« Tout » sans catégorie renvoie tous les éléments', () => {
-    expect(filterItems(items, { view: 'tout', me: 'p-alice', categoryId: null })).toEqual(items)
+    expect(filterItems(items, { view: 'all', me: 'p-alice', categoryId: null })).toEqual(items)
   })
 })
 

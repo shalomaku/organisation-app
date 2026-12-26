@@ -3,9 +3,9 @@ import { z } from 'zod'
 import { eventQueryOptions, fetchMyParticipantId, isEventId } from '#/features/events/api'
 import { EventPage, EventPagePending } from '#/features/items/EventPage'
 
-// « nouveau » ouvre l'ajout, un identifiant ouvre le détail de l'élément.
+// « new » ouvre l'ajout, un identifiant ouvre le détail de l'élément.
 const searchSchema = z.object({
-  element: z.union([z.literal('nouveau'), z.uuid()]).optional().catch(undefined),
+  element: z.union([z.literal('new'), z.uuid()]).optional().catch(undefined),
 })
 
 export const Route = createFileRoute('/e/$eventId/')({
@@ -13,7 +13,7 @@ export const Route = createFileRoute('/e/$eventId/')({
   beforeLoad: async ({ params, context }) => {
     const isMember =
       isEventId(params.eventId) && (await fetchMyParticipantId(params.eventId, context.session.user.id)) !== null
-    if (!isMember) throw redirect({ to: '/e/$eventId/rejoindre', params })
+    if (!isMember) throw redirect({ to: '/e/$eventId/join', params })
   },
   loader: ({ params, context }) =>
     context.queryClient.ensureQueryData(eventQueryOptions(params.eventId, context.session.user.id)),
