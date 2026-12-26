@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, Plus } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Checkbox, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
 import { twMerge } from 'tailwind-merge'
 import { Avatar, AvatarStack } from '#/components/ui/Avatar'
@@ -35,10 +35,23 @@ const ALL_CATEGORIES = 'all'
 
 type Filters = { view: View; categoryId: string | null }
 
-export function EventPage({ eventId, userId, element }: { eventId: string; userId: string; element?: string }) {
+export function EventPage({
+  eventId,
+  userId,
+  element,
+  filters,
+}: {
+  eventId: string
+  userId: string
+  element?: string
+  filters: Filters
+}) {
   const { data } = useSuspenseQuery(eventQueryOptions(eventId, userId))
   useEventRealtime(eventId)
-  const [filters, setFilters] = useState<Filters>({ view: 'all', categoryId: null })
+  const navigate = useNavigate()
+  const setView = (view: View) => navigate({ to: '.', search: (prev) => ({ ...prev, view }), replace: true })
+  const setCategory = (categoryId: string | null) =>
+    navigate({ to: '.', search: (prev) => ({ ...prev, category: categoryId ?? undefined }), replace: true })
 
   const { event, participants, categories, items, me, checkedItemIds } = data
   const myName = participants.find((participant) => participant.id === me)?.name
@@ -46,8 +59,7 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
   const visible = filterItems(items, { ...filters, me })
   const participantsById = new Map(participants.map((participant) => [participant.id, participant]))
 
-  const navigate = useNavigate()
-  const closeEditor = () => navigate({ to: '/e/$eventId', params: { eventId }, search: {} })
+  const closeEditor = () => navigate({ to: '.', search: ({ element: _, ...prev }) => prev })
   const editorContext = { eventId, categories, participants, onClose: closeEditor }
   const editedItem = items.find((item) => item.id === element)
 
@@ -81,7 +93,7 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
             selectionMode="single"
             disallowEmptySelection
             selectedKeys={[filters.view]}
-            onSelectionChange={(keys) => setFilters((current) => ({ ...current, view: [...keys][0] as View }))}
+            onSelectionChange={(keys) => setView([...keys][0] as View)}
             className="grid grid-cols-3 gap-1 rounded-xl bg-subtle p-1"
           >
             {VIEWS.map((view) => (
@@ -115,7 +127,7 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
           <AvatarStack people={participants} ringClassName="border-surface" />
           <Link
             to="."
-            search={{ element: 'new' }}
+            search={(prev) => ({ ...prev, element: 'new' })}
             className="inline-flex h-10 items-center gap-2 rounded-control bg-ink px-4 text-sm font-semibold text-white focus-ring"
           >
             <Plus className="size-4" strokeWidth={2.4} aria-hidden />
@@ -129,7 +141,7 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
         <CategoryFilter
           categories={categories}
           value={filters.categoryId}
-          onChange={(categoryId) => setFilters((current) => ({ ...current, categoryId }))}
+          onChange={setCategory}
           variant="chips"
         />
         <AddCategory eventId={eventId} categories={categories} variant="chip" />
@@ -148,7 +160,7 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
               disallowEmptySelection
               orientation="vertical"
               selectedKeys={[filters.view]}
-              onSelectionChange={(keys) => setFilters((current) => ({ ...current, view: [...keys][0] as View }))}
+              onSelectionChange={(keys) => setView([...keys][0] as View)}
               className="flex flex-col gap-1"
             >
               {VIEWS.map((view) => (
@@ -167,7 +179,7 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
               categories={categories}
               items={items}
               value={filters.categoryId}
-              onChange={(categoryId) => setFilters((current) => ({ ...current, categoryId }))}
+              onChange={setCategory}
               variant="list"
             />
             <AddCategory eventId={eventId} categories={categories} variant="row" />
@@ -191,7 +203,7 @@ export function EventPage({ eventId, userId, element }: { eventId: string; userI
 
       <Link
         to="."
-        search={{ element: 'new' }}
+        search={(prev) => ({ ...prev, element: 'new' })}
         className="fixed right-5 bottom-7 inline-flex h-14 items-center gap-2 rounded-full bg-ink px-6 text-body font-semibold text-white shadow-fab focus-ring lg:hidden"
       >
         <Plus className="size-5" strokeWidth={2.4} aria-hidden />
@@ -438,7 +450,7 @@ function ItemRow({
       <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:gap-y-2">
         <Link
           to="."
-          search={{ element: item.id }}
+          search={(prev) => ({ ...prev, element: item.id })}
           className={twMerge(
             'text-body font-semibold text-ink no-underline outline-none after:absolute after:inset-0 after:rounded-inherit focus-visible:after:ring-2 focus-visible:after:ring-accent',
             checked && 'text-ink-muted line-through',
