@@ -115,6 +115,32 @@ isOneToOne: false
       referencedColumns: ["id","event_id"]
     }
                   ]
+                },"item_checks": {
+                  Row: {
+                    "checked_at": string,"event_id": string,"item_id": string,"participant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string,"event_id": string,"item_id": string,"participant_id": string
+                  }
+                  Update: {
+                    "checked_at"?: string,"event_id"?: string,"item_id"?: string,"participant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "item_checks_item_id_participant_id_fkey"
+      columns: ["item_id","participant_id"]
+isOneToOne: true
+      referencedRelation: "item_assignees"
+      referencedColumns: ["item_id","participant_id"]
+    },{
+      foreignKeyName: "item_checks_participant_id_event_id_fkey"
+      columns: ["participant_id","event_id"]
+isOneToOne: false
+      referencedRelation: "participants"
+      referencedColumns: ["id","event_id"]
+    }
+                  ]
                 },"items": {
                   Row: {
                     "category_id": string | null,"created_at": string,"created_by": string,"event_id": string,"id": string,"note": string | null,"quantity": string | null,"title": string
