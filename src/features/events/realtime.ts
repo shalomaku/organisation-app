@@ -39,7 +39,12 @@ export function useEventRealtime(eventId: string) {
           if (concernsEvent(table, old, queryClient.getQueryData<EventData>(queryKey))) refresh()
         })
     }
-    channel.subscribe()
+    // Les changements faits avant l'abonnement, ou pendant une coupure (téléphone en veille, réseau
+    // perdu), ne sont pas rejoués : on recharge la liste à chaque (ré)abonnement.
+    channel.subscribe((status, error) => {
+      if (status === 'SUBSCRIBED') refresh()
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.error('Temps réel indisponible', status, error)
+    })
 
     return () => {
       void supabase.removeChannel(channel)

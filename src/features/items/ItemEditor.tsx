@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check, Trash2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Dialog, DialogTrigger, Heading, Modal, ModalOverlay, ToggleButtonGroup } from 'react-aria-components'
 import { useFieldContext } from '#/components/form-context'
 import { useAppForm } from '#/components/form'
@@ -168,6 +168,11 @@ function toValues(item: Item): ItemValues {
 
 type SaveStatus = 'saved' | 'saving' | 'error'
 
+function sameValue(a: unknown, b: unknown) {
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((value) => b.includes(value))
+  return a === b
+}
+
 // Chaque modification est enregistrée seule, après une courte pause dans la saisie.
 export function ItemDetailPanel({ eventId, categories, participants, onClose, item }: EditorContext & { item: Item }) {
   const queryClient = useQueryClient()
@@ -219,6 +224,25 @@ export function ItemDetailPanel({ eventId, categories, participants, onClose, it
       return queue.current
     },
   })
+
+  // Une modification d'un autre membre (temps réel) remplace les champs que tu n'as pas modifiés
+  // depuis le dernier enregistrement. Ta saisie en cours, elle, n'est jamais écrasée.
+  useEffect(() => {
+    const remote = itemSchema.parse(toValues(item))
+    const local = form.state.values
+    const next = { ...saved.current }
+    const adopt = <K extends keyof typeof next>(name: K, setValue: (value: (typeof next)[K]) => void) => {
+      if (!sameValue(local[name], saved.current[name])) return
+      next[name] = remote[name]
+      if (!sameValue(local[name], remote[name])) setValue(remote[name])
+    }
+    adopt('title', (value) => form.setFieldValue('title', value))
+    adopt('categoryId', (value) => form.setFieldValue('categoryId', value))
+    adopt('quantity', (value) => form.setFieldValue('quantity', value))
+    adopt('note', (value) => form.setFieldValue('note', value))
+    adopt('assignees', (value) => form.setFieldValue('assignees', value))
+    saved.current = next
+  }, [item, form])
 
   // Les saisies encore en attente sont enregistrées avant de fermer. En cas d'échec, le panneau reste
   // ouvert sur « Réessayer ». Une saisie invalide (titre vidé) n'est pas enregistrable : on l'abandonne.
