@@ -27,6 +27,8 @@
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
     "class-variance-authority": "^0.7.1",
+    "emojibase-data": "^18.0.0",
+    "frimousse": "^0.4.0",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-aria-components": "^1.23.0",
@@ -47,6 +49,7 @@
     "tailwindcss-react-aria-components": "^2.2.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
+    "vite-plugin-static-copy": "^4.1.1",
     "vitest": "^5.1.2"
   },
   "engines": {

@@ -29,6 +29,7 @@
   --spacing-14: 3.5rem;
   --spacing-16: 4rem;
   --spacing-24: 6rem;
+  --spacing-emoji-list: 20rem;
 
   /* Largeurs de mise en page. */
   --container-*: initial;
@@ -38,6 +39,8 @@
   --container-page: 80rem;
   --container-sidebar: 15rem;
   --container-inline-field: 12rem;
+  --container-panel: 22.5rem;
+  --container-emoji-picker: 23rem;
 
   --color-*: initial;
   --color-white: #ffffff;
